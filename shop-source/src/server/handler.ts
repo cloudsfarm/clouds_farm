@@ -116,7 +116,7 @@ export async function handle(body: any, store: Store, env: Env): Promise<Out> { 
     if (op === 'adminLogin') {
       const key = 'admin', wait = braked(key, now)
       if (wait) return { status: 429, json: { ok: false, wait, error: { en: `Too many tries. Wait ${wait}s.`, bn: `অনেকবার ভুল হয়েছে। ${wait} সেকেন্ড অপেক্ষা করুন।` } } }
-      const good = env.adminUser && env.adminPass && same(String(body.u ?? '').trim(), env.adminUser) && same(String(body.p ?? ''), env.adminPass)
+      const good = env.adminUser && env.adminPass && same(String(body.u ?? '').trim(), env.adminUser) && same(String(body.p ?? '').trim(), env.adminPass)
       if (!good) { failed(key, now); return { status: 401, json: { ok: false, error: { en: 'Wrong username or password.', bn: 'ইউজারনেম বা পাসওয়ার্ড সঠিক নয়।' } } } }
       fails.delete(key)
       const who: Who = { role: 'admin' }

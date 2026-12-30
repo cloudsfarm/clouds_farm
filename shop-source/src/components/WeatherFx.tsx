@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLang } from '../lib/lang'
+import { Switch } from './fx'
 import { storage } from '../lib/storage'
 import { KIND_L, SEASON_L, liveWeather, seasonal, type Wx } from '../lib/weather'
 
@@ -241,7 +242,7 @@ export function WeatherChip() {
   return (
     <p className="mb-3 flex flex-wrap items-center gap-2 text-xs text-cream/85 md:text-sm" title={wx.live ? t('Live weather, Birampur', 'বিরামপুরের আজকের আবহাওয়া') : t('Typical weather for this season', 'এই ঋতুর সাধারণ আবহাওয়া')}>
       <span className="inline-block rounded-full border border-cream/40 px-3 py-1">{wx.live ? t('Today in Birampur', 'আজ বিরামপুরে') : t('This season at the farm', 'ফার্মে এই ঋতুতে')}: {label}</span>
-      <button type="button" onClick={() => setOn(!on)} aria-pressed={on} className="inline-block min-h-[32px] rounded-full border border-cream/40 bg-transparent px-3 py-1 hover:bg-cream/15">{on ? t('Effects: on', 'ইফেক্ট: চালু') : t('Effects: off', 'ইফেক্ট: বন্ধ')}</button>
+      <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-cream/40 py-0.5 pl-1 pr-3"><Switch light on={on} onChange={setOn} label={t('Effects', 'ইফেক্ট')} />{on ? t('Effects: on', 'ইফেক্ট: চালু') : t('Effects: off', 'ইফেক্ট: বন্ধ')}</label>
     </p>
   )
 }

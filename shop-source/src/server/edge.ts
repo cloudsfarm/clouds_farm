@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: CORS })
   let body: unknown
   try { body = await req.json() } catch { return new Response(JSON.stringify({ ok: false, error: { en: 'Bad request.', bn: 'ভুল অনুরোধ।' } }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } }) }
-  const env = { adminUser: Deno.env.get('ADMIN_USER') ?? '', adminPass: Deno.env.get('ADMIN_PASS') ?? '', secret: Deno.env.get('TOKEN_SECRET') ?? '' }
+  const env = { adminUser: (Deno.env.get('ADMIN_USER') ?? '').trim(), adminPass: (Deno.env.get('ADMIN_PASS') ?? '').trim(), secret: (Deno.env.get('TOKEN_SECRET') ?? '').trim() }
   if (!env.secret || env.secret.length < 16 || !env.adminUser || !env.adminPass) {
     return new Response(JSON.stringify({ ok: false, error: { en: 'Server is not set up yet (secrets missing).', bn: 'সার্ভার এখনো সেটআপ হয়নি।' } }), { status: 500, headers: { ...CORS, 'Content-Type': 'application/json' } })
   }

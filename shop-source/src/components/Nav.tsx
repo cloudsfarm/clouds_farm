@@ -10,6 +10,7 @@ export function Nav({ route }: { route: Route }) {
   const { t, lang, setLang, money } = useLang()
   const { me, logout } = useStore()
   const [open, setOpen] = useState(false)
+  const [origin, setOrigin] = useState({ x: 0, y: 0, r: 0 })
   useEffect(() => { setOpen(false) }, [route])
   useEffect(() => {
     if (!open) return
@@ -54,30 +55,27 @@ export function Nav({ route }: { route: Route }) {
             <button onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')} aria-label={t('Switch to Bangla', 'Switch to English')} className="h-10 rounded-full border border-forest/20 px-3 text-sm font-semibold text-forest hover:bg-forest/5">
               {lang === 'bn' ? 'EN' : 'বাংলা'}
             </button>
-            <button onClick={() => setOpen(true)} aria-label={t('Open menu', 'মেনু খুলুন')} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-full border border-forest text-forest md:hidden"><Menu size={18} /></button>
+            <button onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; setOrigin({ x, y, r: Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 24 }); setOpen(true) }} aria-label={t('Open menu', 'মেনু খুলুন')} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-full border border-forest text-forest md:hidden"><Menu size={18} /></button>
           </div>
         </nav>
       </header>
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-[70] md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-forest/60" onClick={() => setOpen(false)} />
-            <motion.aside role="dialog" aria-modal="true" aria-label={t('Menu', 'মেনু')} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.3, ease }}
-              className="absolute right-0 top-0 flex h-full w-[82%] max-w-sm flex-col bg-forest p-6 text-cream">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-xl">Clouds Farm</span>
-                <button onClick={() => setOpen(false)} aria-label={t('Close menu', 'মেনু বন্ধ করুন')} className="grid h-11 w-11 place-items-center rounded-full hover:bg-cream/10"><X size={20} /></button>
-              </div>
-              <ul className="mt-8 space-y-1">
-                {[...links, { r: accountRoute, en: me ? 'My Account' : 'Log in / Sign up', bn: me ? 'আমার অ্যাকাউন্ট' : 'লগইন / সাইন আপ' }].map((k) => (
-                  <li key={k.r + k.en}>
-                    <a href={hrefOf(k.r)} onClick={() => { setOpen(false); navigate(k.r) }} aria-current={route === k.r ? 'page' : undefined}
-                      className={`block rounded-xl px-4 py-3.5 font-display text-2xl ${route === k.r ? 'bg-cream/10' : ''}`}>{t(k.en, k.bn)}</a>
-                  </li>
-                ))}
-              </ul>
-              {me && <button onClick={() => { logout(); setOpen(false); navigate('') }} className="btn btn-ghost-light mt-auto">{t('Log out', 'লগআউট')}</button>}
-            </motion.aside>
+          <motion.div role="dialog" aria-modal="true" aria-label={t('Menu', 'মেনু')} className="fixed inset-0 z-[70] flex flex-col bg-forest p-6 text-cream md:hidden"
+            initial={{ clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }} animate={{ clipPath: `circle(${origin.r}px at ${origin.x}px ${origin.y}px)` }} exit={{ clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }} transition={{ duration: 0.5, ease }}>
+            <div className="flex items-center justify-between">
+              <span className="font-display text-xl">Clouds Farm</span>
+              <button onClick={() => setOpen(false)} aria-label={t('Close menu', 'মেনু বন্ধ করুন')} className="grid h-11 w-11 place-items-center rounded-full hover:bg-cream/10"><X size={20} /></button>
+            </div>
+            <ul className="mt-8 space-y-1">
+              {[...links, { r: accountRoute, en: me ? 'My Account' : 'Log in / Sign up', bn: me ? 'আমার অ্যাকাউন্ট' : 'লগইন / সাইন আপ' }].map((k, i) => (
+                <motion.li key={k.r + k.en} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 + i * 0.06, duration: 0.4, ease }}>
+                  <a href={hrefOf(k.r)} onClick={() => { setOpen(false); navigate(k.r) }} aria-current={route === k.r ? 'page' : undefined}
+                    className={`block rounded-xl px-4 py-3.5 font-display text-3xl ${route === k.r ? 'bg-cream/10' : ''}`}>{t(k.en, k.bn)}</a>
+                </motion.li>
+              ))}
+            </ul>
+            {me && <button onClick={() => { logout(); setOpen(false); navigate('') }} className="btn btn-ghost-light mt-auto">{t('Log out', 'লগআউট')}</button>}
           </motion.div>
         )}
       </AnimatePresence>

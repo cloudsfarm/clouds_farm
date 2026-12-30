@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { AnimatePresence, motion } from 'framer-motion'
 import { Minus, Plus, X } from 'lucide-react'
 import { useLang, type L } from '../lib/lang'
+import { HoldButton } from './fx'
 import type { OrderStatus } from '../store/types'
 
 export const ease = [0.22, 1, 0.36, 1] as const
@@ -128,9 +129,10 @@ export function Confirm({ open, onClose, onYes, title, body, yes }: { open: bool
   return (
     <Modal open={open} onClose={onClose} title={title}>
       <p className="text-[15px] text-char/80">{body}</p>
-      <div className="mt-6 flex justify-end gap-2">
+      <p className="mt-3 text-xs text-char/50">{t('Press and hold the red button to confirm.', 'নিশ্চিত করতে লাল বাটনটি চেপে ধরে রাখুন।')}</p>
+      <div className="mt-5 flex justify-end gap-2">
         <button className="btn btn-ghost" onClick={onClose}>{t('Cancel', 'না')}</button>
-        <button className="btn btn-terra" onClick={() => { onYes(); onClose() }}>{yes}</button>
+        <HoldButton onConfirm={() => { onYes(); onClose() }}>{yes}</HoldButton>
       </div>
     </Modal>
   )

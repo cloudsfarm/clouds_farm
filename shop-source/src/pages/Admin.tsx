@@ -9,6 +9,7 @@ import { applyTheme, colorTemplates, defaultColors, hexOk } from '../lib/theme'
 import { navigate } from '../lib/router'
 import { useLang } from '../lib/lang'
 import { addGalleryImage, adminAdjust, removeGalleryImage, setColors, setSiteImage, deleteProduct, deleteReview, deleteSubmission, effAvail, resolveReview, resolveSubmission, resolveTopUp, setBlocked, setCustomerDiscount, adminResetPassword, setOrderStatus, upsertProduct, addOrderNote, removeOrderDiscount } from '../store/actions'
+import { Tabs } from '../components/fx'
 import { useStore } from '../store/store'
 import type { Availability, Colors, Customer, Order, OrderStatus, Product } from '../store/types'
 
@@ -57,7 +58,7 @@ function Panel() {
           {stats.map(([k, v]) => <div key={k} className="card p-4"><p className="text-xs text-char/60">{k}</p><p className="mt-1 font-display text-3xl text-forest">{v}</p></div>)}
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2" role="tablist">{tabs.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`btn shrink-0 ${tab === k ? 'btn-primary' : 'btn-ghost'}`}>{label}</button>)}</div>
+          <Tabs id="admin" tabs={tabs as unknown as readonly (readonly [typeof tab, string])[]} value={tab} onChange={setTab} className="max-w-full" />
           <div className="flex gap-2"><button className="btn btn-ghost" onClick={() => navigate('')}>{t('View website', 'ওয়েবসাইট দেখুন')}</button><button className="btn btn-ghost" onClick={adminLogout}>{t('Log out', 'লগআউট')}</button></div>
         </div>
         {!saveOk && <p role="alert" className="mt-4 rounded-xl bg-terra/10 p-3 text-sm text-terra">{t('Browser storage is full, so recent changes may be lost on reload. Remove some photos.', 'ব্রাউজারের স্টোরেজ ভরে গেছে, তাই রিলোডে সাম্প্রতিক পরিবর্তন হারাতে পারে। কিছু ছবি সরান।')}</p>}

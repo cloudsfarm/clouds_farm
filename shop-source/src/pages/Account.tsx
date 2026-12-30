@@ -8,6 +8,7 @@ import { backendConfig } from '../lib/backend.config'
 import { useLang } from '../lib/lang'
 import { navigate } from '../lib/router'
 import { addCustomerReply, changePassword, requestTopUp, setOrderStatus, updateProfile } from '../store/actions'
+import { Tabs } from '../components/fx'
 import { useStore } from '../store/store'
 import type { Order, TopUpMethod } from '../store/types'
 
@@ -30,11 +31,7 @@ export function Account() {
           <button className="btn btn-ghost-light" onClick={() => { logout(); navigate('') }}><LogOut size={16} />{t('Log out', 'লগআউট')}</button>
         </div>
         {me.blocked && <p className="mt-4 rounded-xl bg-terra/10 p-3 text-sm text-terra">{t('Your account is blocked. Please contact the farm.', 'আপনার অ্যাকাউন্ট ব্লক করা আছে। ফার্মের সাথে যোগাযোগ করুন।')}</p>}
-        <div className="mt-6 flex gap-2 overflow-x-auto" role="tablist">
-          {([['wallet', t('Wallet', 'ওয়ালেট')], ['orders', t('Orders & Bookings', 'অর্ডার ও বুকিং')], ['reviews', t('Reviews', 'রিভিউ')], ['rewards', t('Rewards', 'পুরস্কার')], ['profile', t('Profile', 'প্রোফাইল')]] as const).map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`btn shrink-0 ${tab === k ? 'btn-primary' : 'btn-ghost'}`}>{label}</button>
-          ))}
-        </div>
+        <Tabs id="account" className="mt-6 max-w-full" value={tab} onChange={setTab} tabs={[['wallet', t('Wallet', 'ওয়ালেট')], ['orders', t('Orders & Bookings', 'অর্ডার ও বুকিং')], ['reviews', t('Reviews', 'রিভিউ')], ['rewards', t('Rewards', 'পুরস্কার')], ['profile', t('Profile', 'প্রোফাইল')]] as const} />
         <div className="mt-6">{tab === 'wallet' ? <WalletTab /> : tab === 'orders' ? <OrdersTab /> : tab === 'reviews' ? <ReviewTab /> : tab === 'rewards' ? <RewardsTab /> : <ProfileTab />}</div>
       </div>
     </>

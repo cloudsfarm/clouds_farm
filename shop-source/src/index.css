@@ -12,7 +12,8 @@
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 }
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full border bg-transparent px-5 py-2.5 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50; min-height: 44px; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full border bg-transparent px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50; min-height: 44px; transition: color .2s, background-color .2s, border-color .2s, scale .15s; }
+  .btn:active:not(:disabled) { scale: .97; }
   .btn-primary { @apply border-forest text-forest hover:bg-forest/10; }
   .btn-terra { @apply border-terra text-terra hover:bg-terra/10; }
   .btn-light { @apply border-cream text-cream hover:bg-cream/15; }
@@ -23,4 +24,11 @@
   .card { @apply rounded-2xl border border-forest/10 bg-white; }
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-char/60; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-terra; }
+}
+
+@layer utilities {
+  .vtilt { transform: perspective(900px) rotateX(var(--vt, 0deg)); transform-origin: 50% 70%; }
+  .skel { background: linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.16) 50%, rgba(255,255,255,0) 70%) -150% 0 / 200% 100% no-repeat, linear-gradient(135deg, rgb(var(--c-forest2)), rgb(var(--c-forest))); animation: cf-shimmer 1.4s linear infinite; }
+  @keyframes cf-shimmer { to { background-position: 250% 0, 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } .vtilt { transform: none; } }
 }

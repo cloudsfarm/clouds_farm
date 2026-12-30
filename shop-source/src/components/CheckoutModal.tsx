@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { useLang } from '../lib/lang'
 import { navigate } from '../lib/router'
@@ -6,6 +6,7 @@ import { placeOrder, todayLocal, effAvail, discountFor, lineTotal } from '../sto
 import { useStore } from '../store/store'
 import type { Order, Product } from '../store/types'
 import { Invoice } from './Invoice'
+import { ProgressSubmit } from './fx'
 import { Field, Modal, useToast } from './ui'
 
 export function CheckoutModal({ product, qty, onClose }: { product: Product | null; qty: number; onClose: () => void }) {
@@ -27,6 +28,9 @@ function Body({ product, qty, onClose }: { product: Product; qty: number; onClos
   const [payment, setPayment] = useState<'Wallet' | 'Cash'>('Cash')
   const [error, setError] = useState('')
   const [done, setDone] = useState<Order | null>(null)
+  const [phase, setPhase] = useState<'idle' | 'busy' | 'ok'>('idle')
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   const base = discountFor(product, me)
   const coupons = (me ? db.coupons.filter((c) => c.customerId === me.id && !c.used) : []).sort((a, b) => b.pct - a.pct)
   const [couponId, setCouponId] = useState<string | undefined>(undefined)   // undefined = best available, '' = none
@@ -58,9 +62,13 @@ function Body({ product, qty, onClose }: { product: Product; qty: number; onClos
   }
   const short = payment === 'Wallet' && me.balance < total
   const submit = () => {
-    setError('')
+    if (phase !== 'idle') return
+    setError(''); setPhase('busy')
+    timer.current = setTimeout(go, 1000)
+  }
+  const go = () => {
     const r = run((d) => placeOrder(d, { customerId: me.id, productId: product.id, qty, payment, address, visitDate: date, couponId: useCp ? cp?.id : undefined }))
-    if (r.ok) { setDone(r.data); toast(t('Done!', 'সম্পন্ন!')) } else setError(l(r.error))
+    if (r.ok) { setPhase('ok'); timer.current = setTimeout(() => { setDone(r.data); toast(t('Done!', 'সম্পন্ন!')) }, 550) } else { setPhase('idle'); setError(l(r.error)) }
   }
   const cashLabel = tour ? t('Pay cash at the farm', 'ফার্মে ক্যাশে পরিশোধ') : t('Cash on Delivery', 'ক্যাশ অন ডেলিভারি')
   return (
@@ -96,7 +104,7 @@ function Body({ product, qty, onClose }: { product: Product; qty: number; onClos
           </select>
         </Field>
       )}
-      <button type="submit" disabled={short} className="btn btn-primary w-full">{tour ? t('Confirm booking', 'বুকিং নিশ্চিত করুন') : t('Place order', 'অর্ডার করুন')} · {money(total)}</button>
+      <ProgressSubmit phase={phase} disabled={short} label={<>{tour ? t('Confirm booking', 'বুকিং নিশ্চিত করুন') : t('Place order', 'অর্ডার করুন')} · {money(total)}</>} />
     </form>
   )
 }

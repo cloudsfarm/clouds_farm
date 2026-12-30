@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Media } from '../components/Media'
 import { CheckoutModal } from '../components/CheckoutModal'
+import { LikeButton, SearchExpand } from '../components/fx'
 import { PageHead, Pill, Reveal, Stepper } from '../components/ui'
 import { productMedia } from '../data/farmMedia'
 import { useLang } from '../lib/lang'
@@ -8,15 +9,17 @@ import { discountFor, effAvail, lineTotal } from '../store/actions'
 import { useStore } from '../store/store'
 import type { Product } from '../store/types'
 
-export function ProductGrid({ category }: { category: 'fruit' | 'tour' }) {
+export function ProductGrid({ category, query = '' }: { category: 'fruit' | 'tour'; query?: string }) {
+  const { t, l } = useLang()
   const { db } = useStore()
   const [sel, setSel] = useState<{ p: Product; qty: number } | null>(null)
-  const items = db.products.filter((p) => p.category === category)
+  const q = query.trim().toLowerCase()
+  const items = db.products.filter((p) => p.category === category && (!q || [p.name.en, p.name.bn, p.desc.en, p.desc.bn, l(p.name)].some((x) => (x || '').toLowerCase().includes(q))))
   return (
     <>
       <div className="mx-auto grid max-w-6xl gap-8 px-5 pb-24 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((p, i) => <Reveal key={p.id} delay={(i % 3) * 0.08}><Card p={p} onGo={(qty) => setSel({ p, qty })} /></Reveal>)}
-        {items.length === 0 && <p className="text-char/60">—</p>}
+        {items.length === 0 && <p className="text-char/60">{q ? t('Nothing matches your search.', 'আপনার সার্চের সাথে কিছু মেলেনি।') : '—'}</p>}
       </div>
       <CheckoutModal product={sel?.p ?? null} qty={sel?.qty ?? 1} onClose={() => setSel(null)} />
     </>
@@ -33,8 +36,11 @@ function Card({ p, onGo }: { p: Product; onGo: (qty: number) => void }) {
   const max = tour ? 50 : 99
   const cta = a === 'soldout' ? t('Sold out', 'স্টক নেই') : tour ? t('Book now', 'বুক করুন') : a === 'preorder' ? t('Pre-order', 'প্রি-অর্ডার') : t('Order', 'অর্ডার')
   return (
-    <article className="flex h-full flex-col">
-      <Media item={productMedia(p)} ratio={tour ? 'video' : 'portrait'} className="rounded-2xl" />
+    <article className="vtilt flex h-full flex-col">
+      <div className="relative">
+        <Media item={productMedia(p)} ratio={tour ? 'video' : 'portrait'} className="rounded-2xl" />
+        <LikeButton id={p.id} className="absolute right-3 top-3" />
+      </div>
       <div className="mt-4 flex flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-2">
           <Pill tone={a === 'available' ? 'green' : a === 'preorder' ? 'terra' : 'gray'}>{a === 'available' ? t('Available', 'পাওয়া যাচ্ছে') : a === 'preorder' ? t('Pre-order', 'প্রি-অর্ডার') : t('Sold out', 'স্টক নেই')}</Pill>
@@ -59,10 +65,12 @@ function Card({ p, onGo }: { p: Product; onGo: (qty: number) => void }) {
 
 export function Fruits() {
   const { t } = useLang()
+  const [q, setQ] = useState('')
   return (
     <>
       <PageHead eyebrow={t('Harvest', 'ফসল')} title={t('Fruits & Harvest', 'ফল ও ফসল')} sub={t('Mango, litchi and papaya from our orchard. Pay from your wallet or by cash on delivery.', 'আমাদের বাগানের আম, লিচু ও পেঁপে। ওয়ালেট বা ক্যাশ অন ডেলিভারিতে পরিশোধ করুন।')} />
-      <ProductGrid category="fruit" />
+      <div className="mx-auto flex max-w-6xl px-5 pb-6"><SearchExpand value={q} onChange={setQ} placeholder={t('Search mango, litchi, papaya…', 'আম, লিচু, পেঁপে খুঁজুন…')} /></div>
+      <ProductGrid category="fruit" query={q} />
     </>
   )
 }

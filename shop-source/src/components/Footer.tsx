@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { MapPin } from 'lucide-react'
 import { useLang } from '../lib/lang'
 import { hrefOf, navigate } from '../lib/router'
+import { Switch } from './fx'
 import { useWeather } from './WeatherFx'
 
 export function Footer() {
@@ -34,7 +35,7 @@ export function Footer() {
       </div>
       <div className="border-t border-cream/10">
         <div className="mx-auto flex max-w-6xl items-center px-5 py-5 text-xs text-cream/50">
-          <button type="button" onClick={() => setOn(!on)} aria-pressed={on} className="mr-4 rounded-full border border-cream/30 bg-transparent px-3 py-1 text-cream/70 hover:bg-cream/10">{on ? t('Weather effects: on', 'আবহাওয়া ইফেক্ট: চালু') : t('Weather effects: off', 'আবহাওয়া ইফেক্ট: বন্ধ')}</button>
+          <label className="mr-4 inline-flex cursor-pointer items-center gap-2 text-cream/70"><Switch light on={on} onChange={setOn} label={t('Weather effects', 'আবহাওয়া ইফেক্ট')} />{on ? t('Weather effects: on', 'আবহাওয়া ইফেক্ট: চালু') : t('Weather effects: off', 'আবহাওয়া ইফেক্ট: বন্ধ')}</label>
           <span onClick={tap} className="select-none">© {new Date().getFullYear()} Clouds Farm (ক্লাউডস ফার্ম)</span>
         </div>
       </div>

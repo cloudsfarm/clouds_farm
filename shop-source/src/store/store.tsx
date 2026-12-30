@@ -33,13 +33,15 @@ const tokenId = (t: string | null) => { try { return t ? (JSON.parse(atob(t.spli
 const syncError = (e: L) => window.dispatchEvent(new CustomEvent('cf-sync-error', { detail: e }))
 const NET: L = { en: 'Could not reach the farm server. Check your internet and try again.', bn: 'ফার্মের সার্ভারে যোগাযোগ করা যাচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।' }
 
-type Reply = { ok: boolean; db?: DB; version?: number; token?: string; data?: unknown; unchanged?: boolean; error?: L; wait?: number; code?: string }
+type Reply = { status?: number; detail?: string; ok: boolean; db?: DB; version?: number; token?: string; data?: unknown; unchanged?: boolean; error?: L; wait?: number; code?: string }
 async function post(body: object): Promise<Reply> {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000)
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    const j = (await r.json()) as Reply
-    return { ...j, ok: !!j.ok }
-  } catch { return { ok: false, error: NET, code: 'net' } }
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal })
+    const txt = await r.text()
+    try { const j = JSON.parse(txt) as Reply; return { ...j, ok: !!j.ok && r.ok, status: r.status, detail: j.error?.en } } catch { return { ok: false, code: 'net', error: NET, status: r.status, detail: `Server answered ${r.status}: ${txt.slice(0, 120)}` } }
+  } catch (e) { return { ok: false, error: NET, code: 'net', detail: ctl.signal.aborted ? 'The server did not answer in 20 seconds.' : 'The request was blocked or could not connect: ' + String(e) } }
+  finally { clearTimeout(to) }
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -50,6 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [saveOk, setSaveOk] = useState(true)
   const [ready, setReady] = useState(!remote)
   const [offline, setOffline] = useState(false)
+  const [why, setWhy] = useState('')
   useEffect(() => { applyTheme(db.settings.colors) }, [db.settings.colors])
   const fails = useRef({ n: 0, until: 0 })
 
@@ -70,7 +73,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (r.ok && r.unchanged) { setOffline(false); return }
     if (r.ok && r.db) { setOffline(false); adopt(r.db, r.version); setReady(true); return }
     if (r.code === 'auth') { dropTokens(); version.current = -1; void refresh(true); return }
-    if (r.code === 'net' && !ready) setOffline(true)
+    if (!ready) { setOffline(true); setWhy(r.detail ?? r.error?.en ?? '') }
   }, [ready])
 
   useEffect(() => {
@@ -185,6 +188,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         <div>
           <p className="font-serif text-2xl">Clouds Farm</p>
           <p className="mt-3 text-sm">{offline ? 'ফার্মের সার্ভারে যোগাযোগ করা যাচ্ছে না। / Could not reach the server.' : 'লোড হচ্ছে… / Loading…'}</p>
+          {offline && why && <p className="mx-auto mt-3 max-w-xs break-words text-xs opacity-70">{why}</p>}
           {offline && <button className="mt-4 rounded-full border border-[#17382c] px-5 py-2 text-sm" onClick={() => { setOffline(false); void refresh(true) }}>আবার চেষ্টা করুন / Try again</button>}
         </div>
       </div>
