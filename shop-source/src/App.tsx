@@ -1,6 +1,6 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Footer } from './components/Footer'
-import { GlobalFx } from './components/fx'
+import { GlobalFx, PageChrome } from './components/fx'
 import { Nav } from './components/Nav'
 import { ToastProvider } from './components/ui'
 import { WeatherLayer, WeatherProvider } from './components/WeatherFx'
@@ -20,6 +20,7 @@ function Shell() {
   return (
     <>
       <GlobalFx />
+      <PageChrome />
       <WeatherLayer off={route === 'admin'} />
       <Nav route={route} />
       <main id="main" tabIndex={-1} className="min-h-[70vh] outline-none">

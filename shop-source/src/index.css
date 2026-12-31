@@ -8,6 +8,9 @@
   body { touch-action: manipulation; @apply bg-cream text-char font-sans antialiased; overflow-x: clip; }
   h1, h2, h3 { @apply font-display; letter-spacing: -0.01em; }
   :lang(bn) h1, :lang(bn) h2, :lang(bn) h3 { letter-spacing: 0; }
+  ::selection { background: rgba(224,163,58,.35); color: inherit; }
+  html { scrollbar-width: thin; scrollbar-color: rgb(var(--c-forest) / .45) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: rgb(var(--c-forest) / .4); border-radius: 8px; } ::-webkit-scrollbar-track { background: transparent; }
   :focus-visible { outline: 2px solid rgb(var(--c-terra)); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion'
-import { Check, Heart, Search, X } from 'lucide-react'
+import { ArrowUp, Check, Heart, Search, X } from 'lucide-react'
 import { useLang } from '../lib/lang'
 import { storage } from '../lib/storage'
 const ease = [0.22, 1, 0.36, 1] as const
@@ -171,5 +171,36 @@ export function ProgressSubmit({ phase, label, disabled, ms = 1000, className = 
         {phase === 'ok' && <motion.span key="o" className="relative inline-flex items-center gap-1.5" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }}><Check size={18} />{t('Done', 'সম্পন্ন')}</motion.span>}
       </AnimatePresence>
     </button>
+  )
+}
+
+/** Page chrome: a thin scroll-progress line along the top and a back-to-top button. */
+export function PageChrome() {
+  const { t } = useLang()
+  const bar = useRef<HTMLDivElement>(null)
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    let raf = 0
+    const upd = () => {
+      raf = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight, y = window.scrollY
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
+      setShow(y > 700)
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd) }
+    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on); on()
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf) }
+  }, [])
+  return (
+    <>
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[3px]"><div ref={bar} className="h-full origin-left bg-gradient-to-r from-[#e0a33a] to-terra" style={{ transform: 'scaleX(0)' }} /></div>
+      <AnimatePresence>
+        {show && (
+          <motion.button type="button" initial={{ opacity: 0, y: 16, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.8 }} transition={{ duration: 0.25 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={t('Back to top', 'উপরে যান')}
+            className="fixed bottom-5 right-4 z-[60] grid h-12 w-12 place-items-center rounded-full bg-forest text-cream shadow-lg hover:bg-forest2"><ArrowUp size={20} /></motion.button>
+        )}
+      </AnimatePresence>
+    </>
   )
 }

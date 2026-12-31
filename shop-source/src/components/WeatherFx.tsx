@@ -87,7 +87,7 @@ export function WeatherLayer({ off }: { off?: boolean }) {
       if (!reduce && last) {
         gS += Math.min(200, now - last); gN++
         if (gN >= 40) {
-          if (gS / gN > 25 && gCuts < 3) { gCuts++; for (const a of pools) a.length = Math.max(3, Math.ceil(a.length * 0.65)); if (gCuts === 2) { dcap = 1; fit() } }
+          if (gS / gN > 34 && gCuts < 3) { gCuts++; for (const a of pools) a.length = Math.max(3, Math.ceil(a.length * 0.65)); }
           gN = 0; gS = 0
         }
       }
@@ -100,11 +100,11 @@ export function WeatherLayer({ off }: { off?: boolean }) {
         // Sunlight like a real photo: a warm wash, a soft bloom with a hot core, a few wide shafts that fade in and out as
         // thin cloud passes, faint lens ghosts, and dust / pollen specks that glint as they drift through the light.
         const cx = W * 0.88, cy = -H * 0.03, M = Math.max(W, H), br = 0.9 + 0.06 * Math.sin(tt * 0.31) + 0.04 * Math.sin(tt * 0.83 + 1.7)
-        const wash = ctx.createLinearGradient(cx, cy, W * 0.1, H * 0.95); wash.addColorStop(0, `rgba(255,214,140,${0.3 * br})`); wash.addColorStop(0.55, `rgba(255,222,165,${0.07 * br})`); wash.addColorStop(1, 'rgba(255,225,180,0)')
+        const wash = ctx.createLinearGradient(cx, cy, W * 0.3, H * 0.62); wash.addColorStop(0, `rgba(255,214,140,${0.3 * br})`); wash.addColorStop(0.55, `rgba(255,222,165,${0.07 * br})`); wash.addColorStop(1, 'rgba(255,225,180,0)')
         ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H)
-        const bl = ctx.createRadialGradient(cx, cy, 0, cx, cy, M * 0.75); bl.addColorStop(0, `rgba(255,236,190,${0.7 * br})`); bl.addColorStop(0.08, `rgba(255,222,150,${0.42 * br})`); bl.addColorStop(0.28, `rgba(255,203,120,${0.16 * br})`); bl.addColorStop(1, 'rgba(255,190,100,0)')
+        const bl = ctx.createRadialGradient(cx, cy, 0, cx, cy, H * 0.66); bl.addColorStop(0, `rgba(255,236,190,${0.7 * br})`); bl.addColorStop(0.08, `rgba(255,222,150,${0.42 * br})`); bl.addColorStop(0.28, `rgba(255,203,120,${0.16 * br})`); bl.addColorStop(1, 'rgba(255,190,100,0)')
         ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H)
-        const sg = ctx.createRadialGradient(cx, cy, M * 0.04, cx, cy, M * 1.05); sg.addColorStop(0, 'rgba(255,238,190,0.5)'); sg.addColorStop(0.55, 'rgba(255,230,170,0.22)'); sg.addColorStop(1, 'rgba(255,225,160,0)')
+        const sg = ctx.createRadialGradient(cx, cy, H * 0.03, cx, cy, H * 0.82); sg.addColorStop(0, 'rgba(255,238,190,0.5)'); sg.addColorStop(0.4, 'rgba(255,230,170,0.2)'); sg.addColorStop(0.75, 'rgba(255,228,165,0.05)'); sg.addColorStop(1, 'rgba(255,225,160,0)')
         ctx.fillStyle = sg
         for (let i = 0; i < 6; i++) {
           const ang = 1.78 + i * 0.13 + 0.025 * Math.sin(tt * 0.11 + i * 1.9)
@@ -116,7 +116,7 @@ export function WeatherLayer({ off }: { off?: boolean }) {
           }
         }
         ctx.globalAlpha = 1
-        for (const [t, rad, al] of [[0.42, 0.05, 0.07], [0.68, 0.085, 0.05], [0.95, 0.035, 0.07]] as const) {
+        for (const [t, rad, al] of [[0.3, 0.05, 0.06], [0.5, 0.07, 0.04]] as const) {
           const gx = cx + (W / 2 - cx) * t * 1.6, gy = cy + (H / 2 - cy) * t * 1.6, gr = M * rad
           const gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr); gg.addColorStop(0, `rgba(255,225,160,${al * br})`); gg.addColorStop(0.7, `rgba(255,210,140,${al * 0.5 * br})`); gg.addColorStop(1, 'rgba(255,210,140,0)')
           ctx.fillStyle = gg; ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2)
@@ -124,11 +124,11 @@ export function WeatherLayer({ off }: { off?: boolean }) {
         for (const m of motes) {
           m.x += (Math.cos(m.a + tt * 0.2) * 5 + m.v * 0.4) * k; m.y += (Math.sin(m.a * 1.7 + tt * 0.17) * 4 - m.v * 0.25) * k
           if (m.x > W + 10) m.x = -10; if (m.x < -10) m.x = W + 10; if (m.y < -10) m.y = H + 10; if (m.y > H + 10) m.y = -10
-          const near = Math.max(0, 1 - Math.hypot(m.x - cx, m.y - cy) / (M * 1.1))   // brighter closer to the sun
+          const near = Math.max(0, 1 - Math.hypot(m.x - cx, m.y - cy) / (M * 1.1)) * Math.max(0, 1 - m.y / (H * 0.8))   // brighter closer to the sun
           const gl = Math.pow(Math.max(0, Math.sin(tt * (0.5 + m.r) + m.c * 40)), 3)   // brief glints as it turns in the light
-          ctx.fillStyle = `rgba(255,240,205,${(0.1 + 0.55 * gl) * (0.35 + near)})`
+          ctx.fillStyle = `rgba(255,240,205,${(0.1 + 0.55 * gl) * near})`
           ctx.beginPath(); ctx.arc(m.x, m.y, m.s, 0, 6.28); ctx.fill()
-          if (gl > 0.4) { ctx.fillStyle = `rgba(255,235,190,${0.1 * gl * (0.35 + near)})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.s * 3.2, 0, 6.28); ctx.fill() }
+          if (gl > 0.4) { ctx.fillStyle = `rgba(255,235,190,${0.1 * gl * near})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.s * 3.2, 0, 6.28); ctx.fill() }
         }
         if (sn === 'grisma') { ctx.fillStyle = 'rgba(255,170,80,0.07)'; ctx.fillRect(0, 0, W, H) }
       }
