@@ -10,7 +10,6 @@ export function GlobalFx() {
   const reduce = useReducedMotion()
   useEffect(() => {
     if (reduce) return
-    const root = document.documentElement
     // 6 · Magnetic button: buttons lean a little towards the mouse pointer.
     const rects = new WeakMap<HTMLElement, DOMRect>()
     let cur: HTMLElement | null = null
@@ -31,25 +30,25 @@ export function GlobalFx() {
     document.documentElement.addEventListener('pointerleave', leave)
 
     // 8 · Velocity tilt: cards tip back or forward with how fast the page is being scrolled.
-    let lastY = window.scrollY, lastT = performance.now(), v = 0, raf = 0, shown = 0
+    let lastY = window.scrollY, lastT = performance.now(), v = 0, raf = 0, shown = 0, nodes: HTMLElement[] = []
     const tick = (now: number) => {
       const y = window.scrollY, dt = Math.max(1, now - lastT)
       const inst = ((y - lastY) / dt) * 16.7   // px per frame
       lastY = y; lastT = now
       v += (inst - v) * 0.18
-      const deg = Math.max(-5, Math.min(5, -v * 0.22))
-      if (Math.abs(deg - shown) > 0.02) { shown = deg; root.style.setProperty('--vt', deg.toFixed(2) + 'deg') }
+      const deg = Math.max(-4, Math.min(4, -v * 0.18))
+      if (Math.abs(deg - shown) > 0.03) { shown = deg; const tr = `perspective(900px) rotateX(${deg.toFixed(2)}deg)`; for (const n of nodes) n.style.transform = tr }
       if (Math.abs(v) > 0.03 || Math.abs(shown) > 0.03) raf = requestAnimationFrame(tick)
-      else { raf = 0; shown = 0; root.style.setProperty('--vt', '0deg') }
+      else { raf = 0; shown = 0; for (const n of nodes) n.style.transform = ''; nodes = [] }
     }
-    const onScroll = () => { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick) } }
+    const onScroll = () => { if (!raf) { lastT = performance.now(); nodes = Array.from(document.querySelectorAll<HTMLElement>('.vtilt')); raf = requestAnimationFrame(tick) } }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       document.removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', leave)
       window.removeEventListener('scroll', onScroll)
       if (raf) cancelAnimationFrame(raf)
-      root.style.setProperty('--vt', '0deg')
+      for (const n of nodes) n.style.transform = ''
     }
   }, [reduce])
   return null
@@ -117,7 +116,7 @@ export function LikeButton({ id, className = '' }: { id: string; className?: str
   const toggle = () => { const v = !liked; setLiked(v); storage.set(key, v ? '1' : '0'); if (v) setBurst((b) => b + 1) }
   return (
     <button type="button" onClick={toggle} aria-pressed={liked} aria-label={liked ? t('Remove from favourites', 'পছন্দ থেকে সরান') : t('Add to favourites', 'পছন্দের তালিকায় রাখুন')}
-      className={`${className || "relative"} grid h-11 w-11 place-items-center rounded-full bg-cream/90 shadow-md backdrop-blur`}>
+      className={`${className || "relative"} grid h-11 w-11 place-items-center rounded-full bg-cream/95 shadow-md`}>
       <motion.span key={'h' + burst} animate={liked ? { scale: [0.6, 1.35, 1] } : { scale: 1 }} transition={{ duration: 0.45, ease: 'easeOut' }} className="grid place-items-center">
         <Heart size={20} className={liked ? 'fill-terra text-terra' : 'text-forest/70'} />
       </motion.span>

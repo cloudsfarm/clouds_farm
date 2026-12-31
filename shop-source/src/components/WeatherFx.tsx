@@ -49,7 +49,8 @@ export function WeatherLayer({ off }: { off?: boolean }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const t0 = performance.now()
     let W = 0, H = 0, raf = 0, visible = !document.hidden, last = 0, flash = 0, flick = 0, nextFlash = 3
-    const fit = () => { W = window.innerWidth; H = window.innerHeight; const d = Math.min(window.devicePixelRatio || 1, 1.25); c.width = Math.round(W * d); c.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0) }
+    let dcap = 1.25, gN = 0, gS = 0, gCuts = 0, skip = 0
+    const fit = () => { W = window.innerWidth; H = window.innerHeight; const d = Math.min(window.devicePixelRatio || 1, dcap); c.width = Math.round(W * d); c.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0) }
     fit()
     const R = Math.random
     const sc = Math.min(1, (W * H) / (1000 * 700))
@@ -77,9 +78,19 @@ export function WeatherLayer({ off }: { off?: boolean }) {
     const kash = sn === 'shorot' && !wet ? mk(20, () => ({ x: R() * W, y: R() * H, v: 14 + R() * 14, s: 9 + R() * 7, a: R() * 6.28, r: (R() - 0.5) * 0.8, c: 0 })) : []
     const leaves = sn === 'hemonto' && !wet && !fogBlob ? mk(24, () => ({ x: R() * W, y: R() * H, v: 26 + R() * 22, s: 5 + R() * 3, a: R() * 6.28, r: (R() - 0.5) * 2.2, c: R() })) : []
 
+    // Quality governor: if this phone cannot keep up, thin the particles, drop the pixel density, and finally draw at half rate.
+    const pools = [far, near, specks, crystals, bigs, bokeh, banks, motes, stars, petals, kash, leaves] as unknown[][]
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw)
       if (!visible) return
+      if (gCuts >= 3 && (skip ^= 1)) return
+      if (!reduce && last) {
+        gS += Math.min(200, now - last); gN++
+        if (gN >= 40) {
+          if (gS / gN > 25 && gCuts < 3) { gCuts++; for (const a of pools) a.length = Math.max(3, Math.ceil(a.length * 0.65)); if (gCuts === 2) { dcap = 1; fit() } }
+          gN = 0; gS = 0
+        }
+      }
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now
       const k = reduce ? 0 : dt, tt = now / 1000
       ctx.clearRect(0, 0, W, H)

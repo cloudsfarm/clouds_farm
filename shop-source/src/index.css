@@ -4,8 +4,8 @@
 
 @layer base {
   :root { --c-cream: 245 242 235; --c-cream2: 236 230 216; --c-forest: 22 38 29; --c-forest2: 34 56 43; --c-terra: 180 69 44; --c-char: 35 33 30; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-cream text-char font-sans antialiased; overflow-x: clip; }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { touch-action: manipulation; @apply bg-cream text-char font-sans antialiased; overflow-x: clip; }
   h1, h2, h3 { @apply font-display; letter-spacing: -0.01em; }
   :lang(bn) h1, :lang(bn) h2, :lang(bn) h3 { letter-spacing: 0; }
   :focus-visible { outline: 2px solid rgb(var(--c-terra)); outline-offset: 2px; }
@@ -27,8 +27,8 @@
 }
 
 @layer utilities {
-  .vtilt { transform: perspective(900px) rotateX(var(--vt, 0deg)); transform-origin: 50% 70%; }
+  .vtilt { transform-origin: 50% 70%; backface-visibility: hidden; }
   .skel { background: linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.16) 50%, rgba(255,255,255,0) 70%) -150% 0 / 200% 100% no-repeat, linear-gradient(135deg, rgb(var(--c-forest2)), rgb(var(--c-forest))); animation: cf-shimmer 1.4s linear infinite; }
   @keyframes cf-shimmer { to { background-position: 250% 0, 0 0; } }
-  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } .vtilt { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; }  }
 }

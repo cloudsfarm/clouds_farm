@@ -28,7 +28,7 @@ export function Nav({ route }: { route: Route }) {
     <>
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">{t('Skip to content', 'মূল অংশে যান')}</a>
       <header className="fixed inset-x-0 top-3 z-50 px-3">
-        <nav aria-label={t('Main', 'প্রধান মেনু')} className="mx-auto flex max-w-5xl items-center justify-between rounded-full border border-forest/10 bg-cream/90 py-1.5 pl-4 pr-1.5 shadow-[0_8px_30px_-12px_rgba(22,38,29,0.35)] backdrop-blur-md">
+        <nav aria-label={t('Main', 'প্রধান মেনু')} className="mx-auto flex max-w-5xl items-center justify-between rounded-full border border-forest/10 bg-cream/95 py-1.5 pl-4 pr-1.5 shadow-[0_8px_30px_-12px_rgba(22,38,29,0.35)]">
           <a href={hrefOf('')} className="leading-none" aria-label="Clouds Farm (ক্লাউডস ফার্ম)">
             <span className="block font-display text-lg font-semibold text-forest">Clouds Farm</span>
             <span className="block text-[11px] text-char/60">ক্লাউডস ফার্ম</span>
