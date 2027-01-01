@@ -99,7 +99,11 @@ export function WeatherLayer({ off }: { off?: boolean }) {
       if (wx.kind === 'sun') {
         // Sunlight like a real photo: a warm wash, a soft bloom with a hot core, a few wide shafts that fade in and out as
         // thin cloud passes, faint lens ghosts, and dust / pollen specks that glint as they drift through the light.
+        // the light belongs to the top of the page: it thins out as you scroll down and is gone after about one screen
+        const sf0 = Math.max(0, 1 - window.scrollY / (H * 0.85)), sf = sf0 * sf0 * (3 - 2 * sf0)
+        if (sf > 0.004) {
         const cx = W * 0.88, cy = -H * 0.03, M = Math.max(W, H), br = 0.9 + 0.06 * Math.sin(tt * 0.31) + 0.04 * Math.sin(tt * 0.83 + 1.7)
+        ctx.globalAlpha = sf
         const wash = ctx.createLinearGradient(cx, cy, W * 0.3, H * 0.62); wash.addColorStop(0, `rgba(255,214,140,${0.3 * br})`); wash.addColorStop(0.55, `rgba(255,222,165,${0.07 * br})`); wash.addColorStop(1, 'rgba(255,225,180,0)')
         ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H)
         const bl = ctx.createRadialGradient(cx, cy, 0, cx, cy, H * 0.66); bl.addColorStop(0, `rgba(255,236,190,${0.7 * br})`); bl.addColorStop(0.08, `rgba(255,222,150,${0.42 * br})`); bl.addColorStop(0.28, `rgba(255,203,120,${0.16 * br})`); bl.addColorStop(1, 'rgba(255,190,100,0)')
@@ -111,11 +115,11 @@ export function WeatherLayer({ off }: { off?: boolean }) {
           const inten = Math.max(0, 0.42 + 0.58 * Math.sin(tt * (0.1 + i * 0.021) + i * 2.4))   // clouds slowly dim and reveal each shaft
           if (inten < 0.02) continue
           for (const [w, al] of [[0.07, 0.35], [0.045, 0.45], [0.022, 0.6]] as const) {
-            ctx.globalAlpha = al * inten * (0.55 + 0.45 * (i % 3) / 2)
+            ctx.globalAlpha = al * inten * (0.55 + 0.45 * (i % 3) / 2) * sf
             ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang - w) * M * 1.6, cy + Math.sin(ang - w) * M * 1.6); ctx.lineTo(cx + Math.cos(ang + w) * M * 1.6, cy + Math.sin(ang + w) * M * 1.6); ctx.closePath(); ctx.fill()
           }
         }
-        ctx.globalAlpha = 1
+        ctx.globalAlpha = sf
         for (const [t, rad, al] of [[0.3, 0.05, 0.06], [0.5, 0.07, 0.04]] as const) {
           const gx = cx + (W / 2 - cx) * t * 1.6, gy = cy + (H / 2 - cy) * t * 1.6, gr = M * rad
           const gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr); gg.addColorStop(0, `rgba(255,225,160,${al * br})`); gg.addColorStop(0.7, `rgba(255,210,140,${al * 0.5 * br})`); gg.addColorStop(1, 'rgba(255,210,140,0)')
@@ -129,6 +133,8 @@ export function WeatherLayer({ off }: { off?: boolean }) {
           ctx.fillStyle = `rgba(255,240,205,${(0.1 + 0.55 * gl) * near})`
           ctx.beginPath(); ctx.arc(m.x, m.y, m.s, 0, 6.28); ctx.fill()
           if (gl > 0.4) { ctx.fillStyle = `rgba(255,235,190,${0.1 * gl * near})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.s * 3.2, 0, 6.28); ctx.fill() }
+        }
+        ctx.globalAlpha = 1
         }
         if (sn === 'grisma') { ctx.fillStyle = 'rgba(255,170,80,0.07)'; ctx.fillRect(0, 0, W, H) }
       }

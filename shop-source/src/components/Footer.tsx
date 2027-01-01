@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { MapPin } from 'lucide-react'
 import { useLang } from '../lib/lang'
 import { hrefOf, navigate } from '../lib/router'
-import { Switch } from './fx'
+import { FbIcon, Switch, WaIcon } from './fx'
+import { FB_URL, WA_SHOW, waLink } from '../lib/contact'
 import { useWeather } from './WeatherFx'
 
 export function Footer() {
@@ -18,6 +19,10 @@ export function Footer() {
           <p className="font-display text-2xl">Clouds Farm</p>
           <p className="text-cream/70">ক্লাউডস ফার্ম</p>
           <p className="mt-4 flex items-start gap-2 text-sm text-cream/70"><MapPin size={16} className="mt-0.5 shrink-0" />{t('Birampur, Dinajpur, Bangladesh', 'বিরামপুর, দিনাজপুর, বাংলাদেশ')}</p>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <a href={waLink(t('Hello Clouds Farm, I would like to know more.', 'আসসালামু আলাইকুম, ক্লাউডস ফার্ম সম্পর্কে জানতে চাই।'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-cream/25 px-4 hover:bg-cream/10"><WaIcon size={18} />{WA_SHOW}</a>
+            <a href={FB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-cream/25 px-4 hover:bg-cream/10"><FbIcon size={16} />Facebook</a>
+          </div>
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cream/50">{t('Explore', 'দেখুন')}</p>
@@ -34,7 +39,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-cream/10">
-        <div className="mx-auto flex max-w-6xl items-center px-5 py-5 text-xs text-cream/50">
+        <div className="mx-auto flex max-w-6xl items-center px-5 pb-24 pt-5 text-xs text-cream/50 md:pb-5">
           <label className="mr-4 inline-flex cursor-pointer items-center gap-2 text-cream/70"><Switch light on={on} onChange={setOn} label={t('Weather effects', 'আবহাওয়া ইফেক্ট')} />{on ? t('Weather effects: on', 'আবহাওয়া ইফেক্ট: চালু') : t('Weather effects: off', 'আবহাওয়া ইফেক্ট: বন্ধ')}</label>
           <span onClick={tap} className="select-none">© {new Date().getFullYear()} Clouds Farm (ক্লাউডস ফার্ম)</span>
         </div>

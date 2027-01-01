@@ -20,7 +20,7 @@ function Shell() {
   return (
     <>
       <GlobalFx />
-      <PageChrome />
+      <PageChrome hideFab={route === 'admin'} />
       <WeatherLayer off={route === 'admin'} />
       <Nav route={route} />
       <main id="main" tabIndex={-1} className="min-h-[70vh] outline-none">

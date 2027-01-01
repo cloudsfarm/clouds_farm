@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Star } from 'lucide-react'
+import { Star, BadgeCheck } from 'lucide-react'
 import { Pill, Reveal, useToast } from './ui'
 import { useLang } from '../lib/lang'
 import { hrefOf } from '../lib/router'
@@ -32,7 +32,7 @@ export function ReviewsSection() {
               <figure className="card h-full p-5">
                 <Stars n={r.rating} />
                 <blockquote className="mt-3 text-char/85">{r.text}</blockquote>
-                <figcaption className="mt-4 text-sm font-semibold text-forest">{r.name}<span className="ml-2 font-normal text-char/55">{date(r.date)}</span></figcaption>
+                <figcaption className="mt-4 text-sm font-semibold text-forest">{r.name}<span className="ml-2 font-normal text-char/55">{date(r.date)}</span>{r.verified && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 align-middle text-xs font-semibold text-emerald-800"><BadgeCheck size={13} />{t('Verified buyer', 'ভেরিফাইড ক্রেতা')}</span>}</figcaption>
               </figure>
             </Reveal>
           ))}

@@ -29,7 +29,7 @@ export type Order = {
 }
 export type Colors = { cream: string; cream2: string; forest: string; forest2: string; terra: string; char: string }
 export type Settings = { colors: Colors; images: Record<string, string>; gallery: string[] }
-export type Review = { id: string; customerId: string; name: string; rating: number; text: string; status: 'Pending' | 'Approved' | 'Rejected'; date: string }
+export type Review = { id: string; customerId: string; name: string; rating: number; text: string; status: 'Pending' | 'Approved' | 'Rejected'; date: string; verified?: boolean }
 export type Coupon = { id: string; customerId: string; pct: number; reason: 'review' | 'moment' | 'social'; sourceId: string; code: string; used: boolean; orderId?: string; date: string }
 export type Submission = { id: string; customerId: string; name: string; kind: 'moment' | 'social'; image: string; caption: string; status: 'Pending' | 'Approved' | 'Rejected'; date: string }
 export type DB = { customers: Customer[]; products: Product[]; orders: Order[]; topups: TopUp[]; txns: Txn[]; reviews: Review[]; coupons: Coupon[]; submissions: Submission[]; seq: number; settings: Settings }

@@ -228,6 +228,9 @@ function removeGalleryImage_(db: DB, index: number): Res<null> {
 }
 
 // ---- Reviews: customers write, the admin approves before anything becomes public ----
+// A reviewer is a verified buyer when they have a confirmed or delivered order.
+const boughtBefore = (db: DB, customerId: string) => db.orders.some((o) => o.customerId === customerId && (o.status === 'Delivered' || o.status === 'Confirmed'))
+
 function submitReview_(db: DB, a: { customerId: string; rating: number; text: string }): Res<Review> {
   const c = db.customers.find((x) => x.id === a.customerId)
   if (!c) return fail('Please log in to write a review.', 'রিভিউ লিখতে লগইন করুন।')
@@ -239,14 +242,14 @@ function submitReview_(db: DB, a: { customerId: string; rating: number; text: st
   const mine = (db.reviews ?? []).filter((r) => r.customerId === c.id)
   if (mine.filter((r) => r.status === 'Pending').length >= 2) return fail('You already have reviews waiting for approval.', 'আপনার রিভিউ অনুমোদনের অপেক্ষায় আছে।')
   if (mine.length >= 10) return fail('Review limit reached.', 'রিভিউয়ের সীমা শেষ।')
-  const r: Review = { id: uid('r'), customerId: c.id, name: c.name, rating: a.rating, text, status: 'Pending', date: nowIso() }
+  const r: Review = { id: uid('r'), customerId: c.id, name: c.name, rating: a.rating, text, status: 'Pending', date: nowIso(), verified: boughtBefore(db, c.id) }
   return ok({ ...db, reviews: [r, ...(db.reviews ?? [])] }, r)
 }
 
 function resolveReview_(db: DB, id: string, approve: boolean): Res<null> {
   const r = (db.reviews ?? []).find((x) => x.id === id)
   if (!r) return fail('Review not found.', 'রিভিউ পাওয়া যায়নি।')
-  const next = { ...db, reviews: db.reviews.map((x) => (x.id === id ? { ...x, status: approve ? 'Approved' as const : 'Rejected' as const } : x)) }
+  const next = { ...db, reviews: db.reviews.map((x) => (x.id === id ? { ...x, status: approve ? 'Approved' as const : 'Rejected' as const, verified: boughtBefore(db, x.customerId) } : x)) }
   return ok(approve ? grantCoupon(next, r.customerId, 'review', r.id) : next, null)
 }
 

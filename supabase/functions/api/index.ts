@@ -363,6 +363,7 @@ function addGalleryImage_(db, src) {
 function removeGalleryImage_(db, index) {
   return ok({ ...db, settings: { ...db.settings, gallery: db.settings.gallery.filter((_, i) => i !== index) } }, null);
 }
+var boughtBefore = (db, customerId) => db.orders.some((o) => o.customerId === customerId && (o.status === "Delivered" || o.status === "Confirmed"));
 function submitReview_(db, a) {
   const c = db.customers.find((x) => x.id === a.customerId);
   if (!c) return fail("Please log in to write a review.", "\u09B0\u09BF\u09AD\u09BF\u0989 \u09B2\u09BF\u0996\u09A4\u09C7 \u09B2\u0997\u0987\u09A8 \u0995\u09B0\u09C1\u09A8\u0964");
@@ -374,13 +375,13 @@ function submitReview_(db, a) {
   const mine = (db.reviews ?? []).filter((r2) => r2.customerId === c.id);
   if (mine.filter((r2) => r2.status === "Pending").length >= 2) return fail("You already have reviews waiting for approval.", "\u0986\u09AA\u09A8\u09BE\u09B0 \u09B0\u09BF\u09AD\u09BF\u0989 \u0985\u09A8\u09C1\u09AE\u09CB\u09A6\u09A8\u09C7\u09B0 \u0985\u09AA\u09C7\u0995\u09CD\u09B7\u09BE\u09AF\u09BC \u0986\u099B\u09C7\u0964");
   if (mine.length >= 10) return fail("Review limit reached.", "\u09B0\u09BF\u09AD\u09BF\u0989\u09AF\u09BC\u09C7\u09B0 \u09B8\u09C0\u09AE\u09BE \u09B6\u09C7\u09B7\u0964");
-  const r = { id: uid("r"), customerId: c.id, name: c.name, rating: a.rating, text, status: "Pending", date: nowIso() };
+  const r = { id: uid("r"), customerId: c.id, name: c.name, rating: a.rating, text, status: "Pending", date: nowIso(), verified: boughtBefore(db, c.id) };
   return ok({ ...db, reviews: [r, ...db.reviews ?? []] }, r);
 }
 function resolveReview_(db, id, approve) {
   const r = (db.reviews ?? []).find((x) => x.id === id);
   if (!r) return fail("Review not found.", "\u09B0\u09BF\u09AD\u09BF\u0989 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF\u0964");
-  const next = { ...db, reviews: db.reviews.map((x) => x.id === id ? { ...x, status: approve ? "Approved" : "Rejected" } : x) };
+  const next = { ...db, reviews: db.reviews.map((x) => x.id === id ? { ...x, status: approve ? "Approved" : "Rejected", verified: boughtBefore(db, x.customerId) } : x) };
   return ok(approve ? grantCoupon(next, r.customerId, "review", r.id) : next, null);
 }
 function deleteReview_(db, id) {
